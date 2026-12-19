@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Настройка</title>
+<style>
+  :root { color-scheme: light dark; --bg:#f6f7f9; --card:#fff; --fg:#111827; --muted:#6b7280; --accent:#2563eb; --border:#e5e7eb; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0b0d12; --card:#151922; --fg:#e5e7eb; --muted:#9ca3af; --accent:#3b82f6; --border:#262b36; } }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; background:var(--bg); color:var(--fg);
+         font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding:24px; }
+  .card { width:100%; max-width:380px; background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px; }
+  h1 { font-size:18px; margin:0 0 6px; font-weight:600; }
+  p { margin:0 0 16px; color:var(--muted); }
+  a.btn { display:block; text-align:center; background:var(--accent); color:#fff; text-decoration:none; font-weight:500;
+          padding:11px 16px; border-radius:10px; }
+  a.btn:active { opacity:.85; }
+  .alt { margin-top:12px; font-size:13px; text-align:center; }
+  .alt a { color:var(--muted); }
+  ol { margin:16px 0 0; padding-left:18px; color:var(--muted); font-size:13px; }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<main class="card">
+  <div id="ok" class="hidden">
+    <h1>Добавить профиль</h1>
+    <p>Нажмите кнопку, затем в приложении нажмите «Подтвердить».</p>
+    <a id="go" class="btn" href="#">Добавить в приложение</a>
+    <div class="alt"><a id="other" href="#"></a></div>
+    <ol>
+      <li>Если ничего не открылось — проверьте, что приложение установлено.</li>
+      <li>Ссылка одноразовая: после добавления она перестанет работать.</li>
+    </ol>
+  </div>
+  <div id="bad" class="hidden">
+    <h1>Ссылка недействительна</h1>
+    <p>Попросите прислать новую.</p>
+  </div>
+</main>
+<script>
+(function () {
+  // Fragment: "<gist id>/<file name>". Never sent to any server.
+  var m = /^#([0-9a-f]{20,40})\/([A-Za-z0-9._-]{1,64})$/.exec(location.hash);
+  if (!m) { document.getElementById('bad').classList.remove('hidden'); return; }
+  var src = 'https://gist.githubusercontent.com/fjfbrjidnnuxuxi/' + m[1] + '/raw/' + m[2];
+  var enc = encodeURIComponent(src);
+  var apps = {
+    android: { name: 'FlClash',  url: 'flclash://install-config?url=' + enc },
+    ios:     { name: 'Clash Mi', url: 'clashmi://install-config?url=' + enc }
+  };
+  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+            (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var main = ios ? apps.ios : apps.android, alt = ios ? apps.android : apps.ios;
+  var go = document.getElementById('go'), other = document.getElementById('other');
+  go.href = main.url; go.textContent = 'Добавить в ' + main.name;
+  other.href = alt.url; other.textContent = 'У меня ' + alt.name;
+  document.getElementById('ok').classList.remove('hidden');
+  setTimeout(function () { location.href = main.url; }, 300);
+})();
+</script>
+</body>
+</html>
