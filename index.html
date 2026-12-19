@@ -43,10 +43,10 @@
 </main>
 <script>
 (function () {
-  // Fragment: "<gist id>/<file name>". Never sent to any server.
-  var m = /^#([0-9a-f]{20,40})\/([A-Za-z0-9._-]{1,64})$/.exec(location.hash);
+  // Fragment: "<gist id>" (a one-file gist: /raw serves that file), older links "<gist id>/<file name>". Never sent to any server.
+  var m = /^#([0-9a-f]{20,40})(?:\/([A-Za-z0-9._-]{1,64}))?$/.exec(location.hash);
   if (!m) { document.getElementById('bad').classList.remove('hidden'); return; }
-  var src = 'https://gist.githubusercontent.com/fjfbrjidnnuxuxi/' + m[1] + '/raw/' + m[2];
+  var src = 'https://gist.githubusercontent.com/fjfbrjidnnuxuxi/' + m[1] + '/raw' + (m[2] ? '/' + m[2] : '');
   var enc = encodeURIComponent(src);
   var apps = {
     android: { name: 'FlClash',  url: 'flclash://install-config?url=' + enc },
